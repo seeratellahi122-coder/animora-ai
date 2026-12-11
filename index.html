@@ -83,8 +83,23 @@ $('generate').addEventListener('click',()=>{
  let plain='ANIMORA AI — STORYBOARD\n\nCategory: '+category+'\nLanguage: '+language+'\nVisual style: '+style+'\nLength: '+duration+'\n\n';
  let html='';
  scenes.forEach((s,i)=>{const title='Scene '+(i+1)+': '+headings[i%headings.length];plain+=title+'\nVisual: '+s+'\nVoice-over: '+(language==='Urdu'?'اس منظر کی وضاحت کریں: ':'Narrate: ')+s+'\n\n';html+='<div class="scene"><strong>'+title+'</strong><p><b>Visual:</b> '+escapeHtml(s)+'</p><p><b>Voice-over:</b> '+escapeHtml(narration)+' <span style="color:#8290b1">('+language+')</span></p></div>';});
- lastText=plain;$('output').innerHTML=html;$('download').disabled=false;
+ lastText=plain;$('output').innerHTML=html;$('download').disabled=false;$('playVoice').disabled=false;
 });
+$('playVoice').addEventListener('click',()=>{
+ if(!storyboardScenes.length||!window.speechSynthesis){$('imageStatus').textContent='Voice playback is not supported in this browser.';return;}
+ speechSynthesis.cancel();
+ const lang=$('language').value==='Urdu'?'ur-PK':'en-US';
+ const text=storyboardScenes.join('. ');
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang=lang;utterance.rate=0.92;
+ const voices=speechSynthesis.getVoices();
+ const matching=voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));
+ if(matching)utterance.voice=matching;
+ utterance.onend=()=>{$('stopVoice').disabled=true;$('playVoice').disabled=false;};
+ utterance.onerror=()=>{$('stopVoice').disabled=true;$('playVoice').disabled=false;};
+ $('playVoice').disabled=true;$('stopVoice').disabled=false;speechSynthesis.speak(utterance);
+});
+$('stopVoice').addEventListener('click',()=>{speechSynthesis.cancel();$('stopVoice').disabled=true;$('playVoice').disabled=false;});
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('download').addEventListener('click',()=>{if(!lastText)return;const blob=new Blob([lastText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='animora-storyboard.txt';a.click();URL.revokeObjectURL(url);});
 $('generateImage').addEventListener('click', async ()=>{
