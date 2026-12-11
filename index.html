@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<meta name="description" content="Animora AI turns your ideas into video-ready stories, scenes and voice-over scripts.">
+<title>Animora AI — Turn Your Story Into a Video</title>
+<style>
+:root{--bg:#090d1b;--panel:#11182b;--muted:#9aa7c4;--text:#f6f7ff;--purple:#8b5cf6;--cyan:#22d3ee;--line:#26314d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#252052 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;line-height:1.6}
+.wrap{width:min(1120px,92%);margin:auto}header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:white;font-size:21px}
+nav a{color:#c4cbe0;text-decoration:none;margin-left:25px;font-size:14px}.hero{text-align:center;padding:76px 0 42px}.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #8b5cf655;background:#8b5cf618;color:#d7c8ff;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:700}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.08;letter-spacing:-2.5px;margin:22px auto 16px;max-width:850px}.gradient{background:linear-gradient(90deg,#b99aff,#67e8f9);background-clip:text;color:transparent}
+.hero p{max-width:650px;margin:0 auto;color:var(--muted);font-size:17px}.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin:35px auto 70px}.panel{background:linear-gradient(160deg,#151d33,#0f1526);border:1px solid var(--line);border-radius:20px;padding:25px;box-shadow:0 20px 70px #0003}.panel h2{font-size:19px;margin:0 0 5px}.sub{font-size:13px;color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:700;margin:17px 0 8px;color:#dce2f5}textarea,select,input{width:100%;background:#090f20;border:1px solid #2b3858;border-radius:11px;padding:13px;color:white;font:inherit;outline:none}textarea{min-height:145px;resize:vertical}textarea:focus,select:focus{border-color:var(--purple)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+button{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,var(--purple),#5369e8);color:white;font-weight:800;font-size:14px;cursor:pointer;width:100%;margin-top:21px;box-shadow:0 8px 25px #7954df44}button:hover{filter:brightness(1.12)}.secondary{background:#202a43;box-shadow:none;border:1px solid #34415f}
+.output{min-height:310px;background:#0a1020;border:1px dashed #34415f;border-radius:14px;padding:18px;color:#b9c4dc;font-size:14px}.empty{text-align:center;padding:70px 10px}.empty .symbol{font-size:38px}.scene{padding:13px 0;border-bottom:1px solid #26314d}.scene:last-child{border:0}.scene strong{color:#d9caff}.notice{font-size:12px;color:#aab6d0;margin-top:13px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:70px}.feature{padding:20px;border:1px solid var(--line);border-radius:16px;background:#11182b}.feature b{display:block;margin:9px 0 4px}.feature p{margin:0;color:var(--muted);font-size:13px}
+footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12px;text-align:center}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.features{grid-template-columns:1fr}.hero{padding-top:55px}nav a{margin-left:12px;font-size:12px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><span class="logo">✦</span> Animora AI</div><nav><a href="#studio">Studio</a><a href="#features">Features</a></nav></header>
+<section class="hero">
+<div class="pill">✦ YOUR IDEAS, READY FOR ANIMATION</div>
+<h1>Turn your story into a <span class="gradient">video experience.</span></h1>
+<p>Create a story concept, scene-by-scene storyboard and voice-over script from one simple prompt. Video rendering is the next development stage.</p>
+</section>
+<section class="workspace" id="studio">
+<div class="panel">
+<h2>🎬 Create your story</h2><p class="sub">Describe the video you want to make.</p>
+<label for="prompt">Your story or idea</label>
+<textarea id="prompt" placeholder="Example: A brave little rabbit helps a lost bird find its way home in a magical forest..."></textarea>
+<div class="grid2">
+<div><label for="category">Video category</label><select id="category"><option>Kids cartoon</option><option>Documentary</option><option>Islamic educational</option><option>Horror story</option><option>Motivational</option><option>General story</option></select></div>
+<div><label for="language">Voice-over language</label><select id="language"><option>Urdu</option><option>English</option></select></div>
+</div>
+<div class="grid2">
+<div><label for="style">Visual style</label><select id="style"><option>3D animation</option><option>2D cartoon</option><option>Cinematic</option><option>Documentary visuals</option></select></div>
+<div><label for="duration">Video length</label><select id="duration"><option>30 seconds</option><option>1 minute</option><option>2 minutes</option><option>5 minutes</option></select></div>
+</div>
+<button id="generate">Generate storyboard ✨</button>
+<p class="notice">This first preview creates a video plan. Automatic AI video rendering and MP4 export are not connected yet.</p>
+</div>
+<div class="panel">
+<h2>Your storyboard</h2><p class="sub">Your generated scenes and narration will appear here.</p>
+<div class="output" id="output" aria-live="polite"><div class="empty"><div class="symbol">✧</div><b>Your story starts here</b><p>Enter an idea and click Generate storyboard.</p></div></div>
+<button class="secondary" id="download" disabled>Download storyboard (.txt)</button>
+</div>
+</section>
+<section class="features" id="features">
+<div class="feature"><span>📝</span><b>Story to scenes</b><p>Break an idea into a clear scene-by-scene video plan.</p></div>
+<div class="feature"><span>🎙️</span><b>Urdu & English</b><p>Prepare narration in your selected language.</p></div>
+<div class="feature"><span>🎨</span><b>Creative styles</b><p>Plan kids, documentary, educational and story videos.</p></div>
+</section>
+<footer>© 2026 Animora AI · A project in development</footer>
+</div>
+<script>
+let lastText='';
+const $=id=>document.getElementById(id);
+function splitSentences(text){return text.match(/[^.!?۔]+[.!?۔]?/g)?.map(s=>s.trim()).filter(Boolean)||[text.trim()];}
+$('generate').addEventListener('click',()=>{
+ const idea=$('prompt').value.trim();
+ if(!idea){$('prompt').focus();$('output').textContent='Please write your story idea first.';return;}
+ const sentences=splitSentences(idea);
+ const count=Math.min(6,Math.max(3,sentences.length));
+ const language=$('language').value,category=$('category').value,style=$('style').value,duration=$('duration').value;
+ const scenes=Array.from({length:count},(_,i)=>sentences[i%sentences.length]);
+ const headings=['Opening shot','Meet the characters','The main moment','A new discovery','The turning point','The ending'];
+ const narration=language==='Urdu'?'اس منظر کے لیے اردو وائس اوور تیار کریں۔':'Prepare a natural voice-over for this scene.';
+ let plain='ANIMORA AI — STORYBOARD\n\nCategory: '+category+'\nLanguage: '+language+'\nVisual style: '+style+'\nLength: '+duration+'\n\n';
+ let html='';
+ scenes.forEach((s,i)=>{const title='Scene '+(i+1)+': '+headings[i%headings.length];plain+=title+'\nVisual: '+s+'\nVoice-over: '+(language==='Urdu'?'اس منظر کی وضاحت کریں: ':'Narrate: ')+s+'\n\n';html+='<div class="scene"><strong>'+title+'</strong><p><b>Visual:</b> '+escapeHtml(s)+'</p><p><b>Voice-over:</b> '+escapeHtml(narration)+' <span style="color:#8290b1">('+language+')</span></p></div>';});
+ lastText=plain;$('output').innerHTML=html;$('download').disabled=false;
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('download').addEventListener('click',()=>{if(!lastText)return;const blob=new Blob([lastText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='animora-storyboard.txt';a.click();URL.revokeObjectURL(url);});
+</script>
+</body>
+</html>
