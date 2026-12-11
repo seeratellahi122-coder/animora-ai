@@ -71,6 +71,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 <script>
 let lastText='';
 let storyboardScenes=[];
+let storyboardNarration=[];
 const $=id=>document.getElementById(id);
 function splitSentences(text){return text.match(/[^.!?۔]+[.!?۔]?/g)?.map(s=>s.trim()).filter(Boolean)||[text.trim()];}
 function buildStoryScenes(idea,category,style,count){
@@ -84,7 +85,7 @@ function buildStoryScenes(idea,category,style,count){
  'General story':['Introduce the main character, place and situation.','A problem changes the character’s ordinary day.','The character makes a choice and takes action.','A new obstacle tests that decision.','The character finds a way to resolve the problem.','Show what changed and finish with a memorable takeaway.']
  };
  const arc=beats[category]||beats['General story'];
- return arc.slice(0,count).map((action,i)=>'Story premise: '+premise+'. Scene '+(i+1)+' action: '+action+' Visual direction: '+style+', expressive composition, cinematic lighting. Keep character appearance and setting consistent across all scenes.');
+ return arc.slice(0,count).map((action,i)=>premise+'. '+action+' Visual style: '+style+'.');
 }
 $('generate').addEventListener('click',()=>{
  const idea=$('prompt').value.trim();
@@ -96,11 +97,12 @@ $('generate').addEventListener('click',()=>{
  const headings=['Opening scene','The challenge','First action','A new discovery','Turning point','Resolution'];
  const urdu=['یہ کہانی ایک نئے آغاز سے شروع ہوتی ہے۔','اب ایک مشکل سامنے آتی ہے۔','کردار ہمت کرکے پہلا قدم اٹھاتا ہے۔','ایک نئی بات سامنے آتی ہے۔','اب فیصلہ کن لمحہ آ پہنچا ہے۔','آخرکار مسئلہ حل ہوتا ہے اور ایک سبق ملتا ہے۔'];
  const english=['Every story begins with a moment that changes everything.','Soon, a challenge appears and a choice must be made.','With courage, the journey takes its first step.','A new discovery changes the way forward.','Now comes the moment that will decide everything.','The journey reaches its ending, leaving a lesson to remember.'];
+ storyboardNarration=scenes.map((scene,i)=>(language==='Urdu'?urdu:english)[i%6]+' '+scene.split('. ').slice(0,1).join('. '));
  let plain='ANIMORA AI — STORYBOARD\n\nStory idea: '+idea+'\nCategory: '+category+'\nLanguage: '+language+'\nVisual style: '+style+'\nLength: '+duration+'\n\n';
  let html='';
  scenes.forEach((scene,i)=>{
   const title='Scene '+(i+1)+': '+headings[i%headings.length];
-  const voice=(language==='Urdu'?urdu:english)[i%6]+' '+idea;
+  const voice=storyboardNarration[i];
   plain+=title+'\nVisual direction: '+scene+'\nVoice-over: '+voice+'\n\n';
   html+='<div class="scene"><strong>'+title+'</strong><p><b>Visual direction:</b> '+escapeHtml(scene)+'</p><p><b>Voice-over:</b> '+escapeHtml(voice)+'</p></div>';
  });
@@ -112,7 +114,7 @@ $('playVoice').addEventListener('click',()=>{
  if(!storyboardScenes.length||!window.speechSynthesis){$('imageStatus').textContent='Voice playback is not supported in this browser.';return;}
  speechSynthesis.cancel();
  const lang=$('language').value==='Urdu'?'ur-PK':'en-US';
- const text=storyboardScenes.join('. ');
+ const text=storyboardNarration.join(' ');
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang=lang;utterance.rate=0.92;
  const voices=speechSynthesis.getVoices();
