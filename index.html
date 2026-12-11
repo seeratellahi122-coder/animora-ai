@@ -160,11 +160,11 @@ $('generateImage').addEventListener('click', async ()=>{
  $('imageStatus').textContent='Generating your AI image... Please wait.';
  $('imageResult').innerHTML='';
  try{
+  const sceneBrief=storyboardScenes[0]||idea;
   const response=await fetch('https://animora-ai-worker.seeratellahi122.workers.dev/',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   const sceneBrief=storyboardScenes[0]||idea;
-  body:JSON.stringify({prompt:'Create a beautiful, clear '+$('style').value+' illustration for this '+$('category').value+' story. Story premise and required characters: '+idea+'. Show this specific scene: '+sceneBrief+'. The characters must visibly match the story premise. Do not replace named animals or objects with humans. No text, letters or watermark.'})
+   body:JSON.stringify({prompt:'Create a beautiful, clear '+$('style').value+' illustration for this '+$('category').value+' story. Story premise and required characters: '+idea+'. Show this specific scene: '+sceneBrief+'. The characters must visibly match the story premise. Do not replace named animals or objects with humans. No text, letters or watermark.'})
   });
   const data=await response.json();
   if(!response.ok || !data.image) throw new Error(data.error||'Image generation did not return an image.');
