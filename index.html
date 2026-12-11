@@ -187,9 +187,19 @@ $('generateVideo').addEventListener('click', async ()=>{
  const scenes=(storyboardScenes.length?storyboardScenes:splitSentences(idea)).slice(0,3);
  const button=$('generateVideo');
  let soundtrackContext=null,soundtrackOscillators=[];
+ let tabAudioStream=null;
  button.disabled=true;
  $('videoResult').innerHTML='';
- $('videoStatus').textContent='Step 1/2: Generating up to 3 scene images. Please keep this page open...';
+ $('videoStatus').textContent='A Chrome prompt will ask you to share this Animora tab with tab audio enabled. Choose this tab and turn on Share tab audio.';
+ // Request tab-audio capture immediately while the button click permission is active.
+ let tabAudioPromise;
+ try{
+  tabAudioPromise=navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+ }catch(captureError){
+  button.disabled=false;
+  $('videoStatus').textContent='Tab audio capture is not available in this browser. Please use the latest Chrome and try again.';
+  return;
+ }
  try{
   const images=[];
   const storyPremise=idea;
@@ -208,11 +218,16 @@ $('generateVideo').addEventListener('click', async ()=>{
    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Could not load generated scene image.'));});
    images.push(img);
   }
-  $('videoStatus').textContent='Step 2/2: Creating your animated video...';
+  $('videoStatus').textContent='Step 2/2: Creating your video with voice-over...';
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream) throw new Error('Your browser does not support video recording. Please use the latest Chrome browser.');
+  tabAudioStream=await tabAudioPromise;
+  const tabAudioTracks=tabAudioStream.getAudioTracks();
+  if(!tabAudioTracks.length) throw new Error('No tab audio was shared. Please select the Animora tab and enable Share tab audio.');
+  tabAudioStream.getVideoTracks().forEach(track=>track.stop());
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
   const ctx=canvas.getContext('2d');
   const stream=canvas.captureStream(24);
+  tabAudioTracks.forEach(track=>stream.addTrack(track));
   // Create a gentle original ambient soundtrack locally in the browser.
   // No external audio files or paid music service are required.
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -232,6 +247,7 @@ $('generateVideo').addEventListener('click', async ()=>{
     oscillator.connect(voiceGain);voiceGain.connect(master);
     oscillator.start();soundtrackOscillators.push(oscillator);
    });
+   // Keep the gentle ambient tone mixed with the captured voice-over.
    destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
   }
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -241,6 +257,23 @@ $('generateVideo').addEventListener('click', async ()=>{
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
   recorder.start();
+  // Speak the storyboard narration while Chrome captures this tab's audio.
+  let narrationDone=Promise.resolve();
+  if(storyboardNarration.length&&window.speechSynthesis){
+   speechSynthesis.cancel();
+   const narration=new SpeechSynthesisUtterance(storyboardNarration.join(' '));
+   const speechLang=$('language').value==='Urdu'?'ur-PK':'en-US';
+   narration.lang=speechLang;
+   narration.rate=0.92;
+   const availableVoices=speechSynthesis.getVoices();
+   const preferredVoice=availableVoices.find(v=>v.lang.toLowerCase().startsWith(speechLang.slice(0,2)));
+   if(preferredVoice)narration.voice=preferredVoice;
+   narrationDone=new Promise(resolve=>{
+    narration.onend=resolve;
+    narration.onerror=resolve;
+   });
+   speechSynthesis.speak(narration);
+  }
   const selectedDuration=$('duration').value;
   const targetDurationSeconds=selectedDuration==='30 seconds'?30:selectedDuration==='1 minute'?60:selectedDuration==='2 minutes'?120:300;
   const perSceneDurationMs=(targetDurationSeconds*1000)/images.length;
@@ -266,7 +299,9 @@ $('generateVideo').addEventListener('click', async ()=>{
     requestAnimationFrame(frame);
    });
   }
+  await narrationDone;
   recorder.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+  if(tabAudioStream)tabAudioStream.getTracks().forEach(t=>t.stop());
   soundtrackOscillators.forEach(oscillator=>{try{oscillator.stop();}catch(e){}});soundtrackOscillators=[];
   if(soundtrackContext){await soundtrackContext.close();soundtrackContext=null;}
   const blob=new Blob(chunks,{type:'video/webm'});
@@ -275,7 +310,7 @@ $('generateVideo').addEventListener('click', async ()=>{
   const link=document.createElement('a');link.href=url;link.download='animora-ai-story-video.webm';link.textContent='Download your video (.webm)';link.style='display:inline-block;margin-top:12px;color:#c4b5fd;font-weight:700';
   $('videoResult').appendChild(video);$('videoResult').appendChild(link);
   $('videoStatus').textContent='Your animated video is ready! This free version uses AI scene images with cinematic camera movement.';
- }catch(error){soundtrackOscillators.forEach(oscillator=>{try{oscillator.stop();}catch(e){}});if(soundtrackContext){try{await soundtrackContext.close();}catch(e){}soundtrackContext=null;}$('videoStatus').textContent='Video creation failed: '+error.message;}
+ }catch(error){if(tabAudioStream)tabAudioStream.getTracks().forEach(track=>track.stop());if(tabAudioPromise)tabAudioPromise.then(s=>s.getTracks().forEach(track=>track.stop())).catch(()=>{});soundtrackOscillators.forEach(oscillator=>{try{oscillator.stop();}catch(e){}});if(soundtrackContext){try{await soundtrackContext.close();}catch(e){}soundtrackContext=null;}$('videoStatus').textContent='Video creation failed: '+error.message;}
  finally{button.disabled=false;}
 });
 
