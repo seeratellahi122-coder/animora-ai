@@ -10,6 +10,7 @@ Animora AI is a zero-PKR prototype that turns a user's idea into an AI-written s
 - Short animated WebM export using up to three generated still images and camera movement.
 - A locally synthesized ambient audio track may be included in the exported video when browser audio recording is supported.
 - Downloadable storyboard text.
+- About, Contact/Feedback, Privacy Policy, and Terms pages.
 
 ## Important limitations
 
@@ -30,9 +31,9 @@ Animora AI is a zero-PKR prototype that turns a user's idea into an AI-written s
 
 1. Test AI story generation in Urdu and English.
 2. Test that scene images follow the story premise and keep characters consistent.
-3. Improve video timing and test WebM playback and download in Chrome.
+3. Test selected video durations, WebM playback and download in Chrome.
 4. Investigate a genuinely free way to embed narration audio in exported videos.
-5. Add About, Contact, Privacy Policy, and Terms pages.
+5. Verify About, Contact, Privacy Policy, and Terms pages on the live GitHub Pages site.
 6. Test layout on mobile and desktop, links, errors, and accessibility.
 7. Only describe features as complete after they pass real-browser tests.
 
