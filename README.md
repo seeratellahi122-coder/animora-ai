@@ -4,7 +4,7 @@ Animora AI is a zero-investment prototype for turning story ideas into storyboar
 
 ## Current features
 
-- Story idea to a basic scene-by-scene storyboard (currently uses the prompt text; it is not yet an AI-written story).
+- Category-based storyboard builder with a beginning, challenge, action, turning point and resolution; scene count follows the selected video length. This is a structured template-based builder, not yet an AI-written story.
 - AI scene image generation through the connected Cloudflare Worker.
 - Browser voice-over preview using SpeechSynthesis (played separately).
 - Short animated WebM export using up to three generated still images, with camera movement.
@@ -27,7 +27,7 @@ Animora AI is a zero-investment prototype for turning story ideas into storyboar
 ## Next development tasks
 
 1. Test storyboard and image generation against the live Cloudflare Worker.
-2. Improve storyboard generation so it creates a complete story rather than splitting the user's prompt.
+2. Connect a text-generation model to replace the current structured template-based storyboard with genuinely AI-written stories.
 3. Test video export with audio in Chrome and verify playback/download.
 4. Investigate a genuinely free text-to-speech option that can return audio for embedding in the video.
 5. Improve soundtrack controls and scene timing.
