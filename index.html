@@ -50,6 +50,9 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 <h2>Your storyboard</h2><p class="sub">Your generated scenes and narration will appear here.</p>
 <div class="output" id="output" aria-live="polite"><div class="empty"><div class="symbol">✧</div><b>Your story starts here</b><p>Enter an idea and click Generate storyboard.</p></div></div>
 <button class="secondary" id="download" disabled>Download storyboard (.txt)</button>
+<button id="generateImage">Generate AI scene image 🎨</button>
+<div id="imageStatus" class="notice" aria-live="polite">Generate a storyboard first, then create an AI image for its story.</div>
+<div id="imageResult" style="margin-top:14px"></div>
 </div>
 </section>
 <section class="features" id="features">
@@ -79,6 +82,33 @@ $('generate').addEventListener('click',()=>{
 });
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('download').addEventListener('click',()=>{if(!lastText)return;const blob=new Blob([lastText],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='animora-storyboard.txt';a.click();URL.revokeObjectURL(url);});
+$('generateImage').addEventListener('click', async ()=>{
+ const idea=$('prompt').value.trim();
+ if(!idea){$('imageStatus').textContent='Please write your story idea first.';$('prompt').focus();return;}
+ const button=$('generateImage');
+ button.disabled=true;
+ $('imageStatus').textContent='Generating your AI image... Please wait.';
+ $('imageResult').innerHTML='';
+ try{
+  const response=await fetch('https://animora-ai-worker.seeratellahi122.workers.dev/',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({prompt:'Create a beautiful '+$('style').value+' illustration for this '+$('category').value+' story: '+idea})
+  });
+  const data=await response.json();
+  if(!response.ok || !data.image) throw new Error(data.error||'Image generation did not return an image.');
+  const img=document.createElement('img');
+  img.src=data.image;
+  img.alt='AI generated scene for Animora AI story';
+  img.style='width:100%;border-radius:14px;border:1px solid #34415f;display:block';
+  $('imageResult').appendChild(img);
+  $('imageStatus').textContent='Your AI scene image is ready!';
+ }catch(error){
+  $('imageStatus').textContent='Image generation failed: '+error.message+' Check the Worker URL and try again.';
+ }finally{
+  button.disabled=false;
+ }
+});
 </script>
 </body>
 </html>
