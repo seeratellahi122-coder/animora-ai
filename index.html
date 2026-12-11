@@ -241,6 +241,9 @@ $('generateVideo').addEventListener('click', async ()=>{
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
   const stopped=new Promise(resolve=>{recorder.onstop=resolve;});
   recorder.start();
+  const selectedDuration=$('duration').value;
+  const targetDurationSeconds=selectedDuration==='30 seconds'?30:selectedDuration==='1 minute'?60:selectedDuration==='2 minutes'?120:300;
+  const perSceneDurationMs=(targetDurationSeconds*1000)/images.length;
   const drawFrame=(img,sceneIndex,progress)=>{
    ctx.fillStyle='#090d1b';ctx.fillRect(0,0,canvas.width,canvas.height);
    const scale=Math.max(canvas.width/img.width,canvas.height/img.height)*(1+progress*.09);
@@ -257,7 +260,7 @@ $('generateVideo').addEventListener('click', async ()=>{
    if(line&&y<=710)ctx.fillText(line,58,y);
   };
   for(let i=0;i<images.length;i++){
-   const start=performance.now(),duration=4000;
+   const start=performance.now(),duration=perSceneDurationMs;
    await new Promise(resolve=>{
     const frame=now=>{const p=Math.min(1,(now-start)/duration);drawFrame(images[i],i,p);if(p<1)requestAnimationFrame(frame);else resolve();};
     requestAnimationFrame(frame);
