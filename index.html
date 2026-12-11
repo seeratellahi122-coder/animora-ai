@@ -28,7 +28,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 <section class="hero">
 <div class="pill">✦ YOUR IDEAS, READY FOR ANIMATION</div>
 <h1>Turn your story into a <span class="gradient">video experience.</span></h1>
-<p>Create a story concept, scene-by-scene storyboard and voice-over script from one simple prompt. Video rendering is the next development stage.</p>
+<p>Turn one idea into a storyboard, AI scene images and a short animated video with a generated soundtrack.</p>
 </section>
 <section class="workspace" id="studio">
 <div class="panel">
@@ -44,7 +44,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 <div><label for="duration">Video length</label><select id="duration"><option>30 seconds</option><option>1 minute</option><option>2 minutes</option><option>5 minutes</option></select></div>
 </div>
 <button id="generate">Generate storyboard ✨</button>
-<p class="notice">This first preview creates a video plan. Automatic AI video rendering and MP4 export are not connected yet.</p>
+<p class="notice">Create your storyboard, generate AI scene images, preview narration and export a short animated WebM video.</p>
 </div>
 <div class="panel">
 <h2>Your storyboard</h2><p class="sub">Your generated scenes and narration will appear here.</p>
@@ -52,7 +52,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 <button class="secondary" id="download" disabled>Download storyboard (.txt)</button>
 <button id="playVoice" class="secondary" disabled>▶ Listen to voice-over</button>
 <button id="stopVoice" class="secondary" disabled>■ Stop voice-over</button>
-<div class="notice">Voice-over preview uses voices available in your browser. It is played separately and is not embedded in the exported video yet.</div>
+<div class="notice">Voice-over preview uses voices available in your browser and plays separately. A soft generated instrumental soundtrack is included in the exported video.</div>
 <button id="generateImage">Generate AI scene image 🎨</button>
 <button id="generateVideo" class="secondary">Create animated video (free) 🎞️</button>
 <div id="videoStatus" class="notice" aria-live="polite">Create a storyboard first. The free video maker will turn up to 3 AI scene images into an animated WebM video.</div>
@@ -138,6 +138,7 @@ $('generateVideo').addEventListener('click', async ()=>{
  if(!idea){$('videoStatus').textContent='Please write your story idea and generate a storyboard first.';$('prompt').focus();return;}
  const scenes=(storyboardScenes.length?storyboardScenes:splitSentences(idea)).slice(0,3);
  const button=$('generateVideo');
+ let soundtrackContext=null,soundtrackOscillators=[];
  button.disabled=true;
  $('videoResult').innerHTML='';
  $('videoStatus').textContent='Step 1/2: Generating up to 3 scene images. Please keep this page open...';
@@ -161,6 +162,27 @@ $('generateVideo').addEventListener('click', async ()=>{
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
   const ctx=canvas.getContext('2d');
   const stream=canvas.captureStream(24);
+  // Create a gentle original ambient soundtrack locally in the browser.
+  // No external audio files or paid music service are required.
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(AudioCtx){
+   soundtrackContext=new AudioCtx();
+   await soundtrackContext.resume();
+   const destination=soundtrackContext.createMediaStreamDestination();
+   const master=soundtrackContext.createGain();
+   master.gain.value=0.035;
+   master.connect(destination);
+   [110,164.81,220].forEach((frequency,index)=>{
+    const oscillator=soundtrackContext.createOscillator();
+    const voiceGain=soundtrackContext.createGain();
+    oscillator.type=index===1?'triangle':'sine';
+    oscillator.frequency.value=frequency;
+    voiceGain.gain.value=index===1?0.18:0.28;
+    oscillator.connect(voiceGain);voiceGain.connect(master);
+    oscillator.start();soundtrackOscillators.push(oscillator);
+   });
+   destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+  }
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
   if(!mime) throw new Error('This browser cannot export WebM video.');
   const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4500000});
@@ -191,13 +213,15 @@ $('generateVideo').addEventListener('click', async ()=>{
    });
   }
   recorder.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+  soundtrackOscillators.forEach(oscillator=>{try{oscillator.stop();}catch(e){}});soundtrackOscillators=[];
+  if(soundtrackContext){await soundtrackContext.close();soundtrackContext=null;}
   const blob=new Blob(chunks,{type:'video/webm'});
   const url=URL.createObjectURL(blob);
   const video=document.createElement('video');video.controls=true;video.src=url;video.playsInline=true;video.style='width:100%;border-radius:14px;border:1px solid #34415f;display:block';
   const link=document.createElement('a');link.href=url;link.download='animora-ai-story-video.webm';link.textContent='Download your video (.webm)';link.style='display:inline-block;margin-top:12px;color:#c4b5fd;font-weight:700';
   $('videoResult').appendChild(video);$('videoResult').appendChild(link);
   $('videoStatus').textContent='Your animated video is ready! This free version uses AI scene images with cinematic camera movement.';
- }catch(error){$('videoStatus').textContent='Video creation failed: '+error.message;}
+ }catch(error){soundtrackOscillators.forEach(oscillator=>{try{oscillator.stop();}catch(e){}});if(soundtrackContext){try{await soundtrackContext.close();}catch(e){}soundtrackContext=null;}$('videoStatus').textContent='Video creation failed: '+error.message;}
  finally{button.disabled=false;}
 });
 
