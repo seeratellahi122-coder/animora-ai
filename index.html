@@ -48,7 +48,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 </div>
 <div class="panel">
 <h2>Your storyboard</h2><p class="sub">Your generated scenes and narration will appear here.</p>
-<div class="output" id="output" aria-live="polite"><div class="empty"><div class="symbol">✧</div><b>Your story starts here</b><p>Enter an idea and click Generate storyboard.</p></div></div>
+<div class="output" id="output" aria-live="polite"><div class="empty"><div class="symbol">✧</div><b>Your story starts here</b><p>Enter an idea and click Generate storyboard to build a story arc.</p></div></div>
 <button class="secondary" id="download" disabled>Download storyboard (.txt)</button>
 <button id="playVoice" class="secondary" disabled>▶ Listen to voice-over</button>
 <button id="stopVoice" class="secondary" disabled>■ Stop voice-over</button>
@@ -62,7 +62,7 @@ footer{border-top:1px solid #ffffff12;padding:25px 0;color:#8995b2;font-size:12p
 </div>
 </section>
 <section class="features" id="features">
-<div class="feature"><span>📝</span><b>Story to scenes</b><p>Break an idea into a clear scene-by-scene video plan.</p></div>
+<div class="feature"><span>📝</span><b>Story builder</b><p>Build a beginning, challenge, turning point and ending for your selected category.</p></div>
 <div class="feature"><span>🎙️</span><b>Urdu & English</b><p>Prepare narration in your selected language.</p></div>
 <div class="feature"><span>🎨</span><b>Creative styles</b><p>Plan kids, documentary, educational and story videos.</p></div>
 </section>
@@ -73,20 +73,40 @@ let lastText='';
 let storyboardScenes=[];
 const $=id=>document.getElementById(id);
 function splitSentences(text){return text.match(/[^.!?۔]+[.!?۔]?/g)?.map(s=>s.trim()).filter(Boolean)||[text.trim()];}
+function buildStoryScenes(idea,category,style,count){
+ const premise=idea.replace(/[.!?۔]+$/,'').trim();
+ const beats={
+ 'Kids cartoon':['Meet a lovable main character in a colourful world.','A small but important problem appears.','The character tries to solve it and makes a mistake.','A helpful friend arrives with a new idea.','Together they act bravely and solve the problem.','They celebrate and share a lesson about kindness.'],
+ 'Documentary':['Introduce the subject with a striking overview.','Explain its background and why it matters.','Explore a key detail, example or piece of evidence.','Reveal an important challenge or unanswered question.','Show what people have learned and what it means.','Close with the central takeaway for viewers.'],
+ 'Islamic educational':['Introduce the topic with respect and a thoughtful question.','Present a relatable everyday situation.','Explore a moral lesson without inventing religious quotations.','Show a practical example of good character.','Invite viewers to reflect on their choices.','Close with a respectful and positive reminder.'],
+ 'Horror story':['Establish a quiet setting with an unsettling detail.','An unexplained event interrupts normal life.','The character investigates and finds a disturbing clue.','The mystery grows and danger feels close.','The character faces the source of fear.','End with an eerie twist that lingers.'],
+ 'Motivational':['Introduce a person with a meaningful dream.','Show the obstacle that makes the goal difficult.','The person must choose whether to quit or continue.','Small consistent efforts begin to change things.','A breakthrough shows the value of persistence.','Close with an encouraging message.'],
+ 'General story':['Introduce the main character, place and situation.','A problem changes the character’s ordinary day.','The character makes a choice and takes action.','A new obstacle tests that decision.','The character finds a way to resolve the problem.','Show what changed and finish with a memorable takeaway.']
+ };
+ const arc=beats[category]||beats['General story'];
+ return arc.slice(0,count).map((action,i)=>'Story premise: '+premise+'. Scene '+(i+1)+' action: '+action+' Visual direction: '+style+', expressive composition, cinematic lighting. Keep character appearance and setting consistent across all scenes.');
+}
 $('generate').addEventListener('click',()=>{
  const idea=$('prompt').value.trim();
  if(!idea){$('prompt').focus();$('output').textContent='Please write your story idea first.';return;}
- const sentences=splitSentences(idea);
- const count=Math.min(6,Math.max(3,sentences.length));
- const language=$('language').value,category=$('category').value,style=$('style').value,duration=$('duration').value;
- const scenes=Array.from({length:count},(_,i)=>sentences[i%sentences.length]);
+ const category=$('category').value,language=$('language').value,style=$('style').value,duration=$('duration').value;
+ const count=duration==='30 seconds'?3:duration==='1 minute'?4:duration==='2 minutes'?5:6;
+ const scenes=buildStoryScenes(idea,category,style,count);
  storyboardScenes=scenes;
- const headings=['Opening shot','Meet the characters','The main moment','A new discovery','The turning point','The ending'];
- const narration=language==='Urdu'?'اس منظر کے لیے اردو وائس اوور تیار کریں۔':'Prepare a natural voice-over for this scene.';
- let plain='ANIMORA AI — STORYBOARD\n\nCategory: '+category+'\nLanguage: '+language+'\nVisual style: '+style+'\nLength: '+duration+'\n\n';
+ const headings=['Opening scene','The challenge','First action','A new discovery','Turning point','Resolution'];
+ const urdu=['یہ کہانی ایک نئے آغاز سے شروع ہوتی ہے۔','اب ایک مشکل سامنے آتی ہے۔','کردار ہمت کرکے پہلا قدم اٹھاتا ہے۔','ایک نئی بات سامنے آتی ہے۔','اب فیصلہ کن لمحہ آ پہنچا ہے۔','آخرکار مسئلہ حل ہوتا ہے اور ایک سبق ملتا ہے۔'];
+ const english=['Every story begins with a moment that changes everything.','Soon, a challenge appears and a choice must be made.','With courage, the journey takes its first step.','A new discovery changes the way forward.','Now comes the moment that will decide everything.','The journey reaches its ending, leaving a lesson to remember.'];
+ let plain='ANIMORA AI — STORYBOARD\n\nStory idea: '+idea+'\nCategory: '+category+'\nLanguage: '+language+'\nVisual style: '+style+'\nLength: '+duration+'\n\n';
  let html='';
- scenes.forEach((s,i)=>{const title='Scene '+(i+1)+': '+headings[i%headings.length];plain+=title+'\nVisual: '+s+'\nVoice-over: '+(language==='Urdu'?'اس منظر کی وضاحت کریں: ':'Narrate: ')+s+'\n\n';html+='<div class="scene"><strong>'+title+'</strong><p><b>Visual:</b> '+escapeHtml(s)+'</p><p><b>Voice-over:</b> '+escapeHtml(narration)+' <span style="color:#8290b1">('+language+')</span></p></div>';});
+ scenes.forEach((scene,i)=>{
+  const title='Scene '+(i+1)+': '+headings[i%headings.length];
+  const voice=(language==='Urdu'?urdu:english)[i%6]+' '+idea;
+  plain+=title+'\nVisual direction: '+scene+'\nVoice-over: '+voice+'\n\n';
+  html+='<div class="scene"><strong>'+title+'</strong><p><b>Visual direction:</b> '+escapeHtml(scene)+'</p><p><b>Voice-over:</b> '+escapeHtml(voice)+'</p></div>';
+ });
  lastText=plain;$('output').innerHTML=html;$('download').disabled=false;$('playVoice').disabled=false;
+ $('imageStatus').textContent='Storyboard ready. Generate a scene image or create an animated video.';
+ $('videoStatus').textContent='Storyboard ready. The free video maker can create a short preview from up to 3 AI scene images.';
 });
 $('playVoice').addEventListener('click',()=>{
  if(!storyboardScenes.length||!window.speechSynthesis){$('imageStatus').textContent='Voice playback is not supported in this browser.';return;}
