@@ -136,7 +136,7 @@ $('generate').addEventListener('click', async ()=>{
  }
 });
 $('playVoice').addEventListener('click',()=>{
- if(!storyboardScenes.length||!window.speechSynthesis){$('imageStatus').textContent='Voice playback is not supported in this browser.';return;}
+ if(!storyboardNarration.length||!window.speechSynthesis){$('imageStatus').textContent='Generate an AI storyboard first, or use a browser that supports voice playback.';return;}
  speechSynthesis.cancel();
  const lang=$('language').value==='Urdu'?'ur-PK':'en-US';
  const text=storyboardNarration.join(' ');
@@ -163,7 +163,8 @@ $('generateImage').addEventListener('click', async ()=>{
   const response=await fetch('https://animora-ai-worker.seeratellahi122.workers.dev/',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({prompt:'Create a beautiful '+$('style').value+' illustration for this '+$('category').value+' story: '+idea})
+   const sceneBrief=storyboardScenes[0]||idea;
+  body:JSON.stringify({prompt:'Create a beautiful, clear '+$('style').value+' illustration for this '+$('category').value+' story. Story premise and required characters: '+idea+'. Show this specific scene: '+sceneBrief+'. The characters must visibly match the story premise. Do not replace named animals or objects with humans. No text, letters or watermark.'})
   });
   const data=await response.json();
   if(!response.ok || !data.image) throw new Error(data.error||'Image generation did not return an image.');
@@ -191,11 +192,14 @@ $('generateVideo').addEventListener('click', async ()=>{
  $('videoStatus').textContent='Step 1/2: Generating up to 3 scene images. Please keep this page open...';
  try{
   const images=[];
+  const storyPremise=idea;
+  const visualStyle=$('style').value;
+  const videoCategory=$('category').value;
   for(let i=0;i<scenes.length;i++){
    $('videoStatus').textContent='Generating AI scene image '+(i+1)+' of '+scenes.length+'...';
    const response=await fetch('https://animora-ai-worker.seeratellahi122.workers.dev/',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({prompt:'Create one high-quality consistent '+$('style').value+' video frame, widescreen 16:9, for a '+$('category').value+' story. Scene '+(i+1)+': '+scenes[i]+'. Keep characters and visual style consistent. No text, no letters, no watermark.'})
+    body:JSON.stringify({prompt:'Create a high-quality widescreen 16:9 '+visualStyle+' illustration for a '+videoCategory+' story. STORY PREMISE AND CHARACTER IDENTITY: '+storyPremise+'. THIS IS SCENE '+(i+1)+' OF THE SAME STORY. Show exactly this scene action: '+scenes[i]+'. Keep every character from the story premise visually consistent across all scenes: same species or person, same colours, clothing, age and distinctive features. If the story names an animal, show that animal, never substitute a human child. Use a coherent setting and cinematic composition. No text, no letters, no watermark.'})
    });
    const data=await response.json();
    if(!response.ok||!data.image) throw new Error(data.error||'Scene image '+(i+1)+' could not be generated.');
